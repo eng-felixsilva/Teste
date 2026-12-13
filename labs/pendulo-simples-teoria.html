@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teoria: Pêndulo Simples e Físico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --header-bg: #0F3D5E;
+      --text-main: #1E293B;
+      --text-muted: #475569;
+      --accent: #0284C7;
+      --accent-dark: #0369A1;
+      --accent-soft: #E0F2FE;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.72;
+      padding-bottom: 6rem;
+    }
+
+    header {
+      background-color: var(--header-bg);
+      color: #FFFFFF;
+      padding: 1.5rem 2rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    header h1 { font-size: 1.45rem; font-weight: 700; }
+    header span { font-size: 0.85rem; color: #BAE6FD; display: block; margin-top: 0.2rem; }
+
+    .btn-voltar {
+      background: rgba(255,255,255,0.14);
+      color: #FFF;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border: 1px solid rgba(255,255,255,0.25);
+      transition: background 0.2s;
+    }
+    .btn-voltar:hover { background: rgba(255,255,255,0.24); }
+
+    main {
+      max-width: 920px;
+      margin: 2rem auto;
+      background: #FFFFFF;
+      padding: 2.5rem 3rem;
+      border-radius: 12px;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 2px 8px rgba(15, 61, 94, 0.04);
+    }
+
+    h2 {
+      color: var(--header-bg);
+      font-size: 1.5rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 2px solid var(--accent-soft);
+      padding-bottom: 0.5rem;
+    }
+
+    h3 {
+      color: var(--accent-dark);
+      font-size: 1.15rem;
+      margin-top: 2.2rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .step-badge {
+      background: var(--accent);
+      color: #FFF;
+      font-size: 0.78rem;
+      padding: 0.15rem 0.65rem;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    p { margin-bottom: 1rem; color: #334155; font-size: 0.98rem; }
+
+    .deduction-card {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      margin: 1.2rem 0;
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .deduction-card svg {
+      width: 100%;
+      height: auto;
+      background: #FFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+    }
+
+    .formula-box {
+      background: #F0F9FF;
+      border: 1px solid #BAE6FD;
+      border-radius: 6px;
+      padding: 0.75rem 1.1rem;
+      margin: 0.85rem 0;
+      overflow-x: auto;
+    }
+
+    .vars-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+      font-size: 0.92rem;
+    }
+    .vars-table th, .vars-table td {
+      border: 1px solid #E2E8F0;
+      padding: 0.65rem 0.9rem;
+      text-align: left;
+    }
+    .vars-table th { background: #F1F5F9; color: var(--header-bg); }
+
+    /* BOTÃO FLUTUANTE PARA O LABORATÓRIO */
+    .fab-lab {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: linear-gradient(135deg, #0284C7, #0F3D5E);
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 0.95rem 1.5rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      box-shadow: 0 10px 25px rgba(2, 132, 199, 0.38);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+      z-index: 100;
+    }
+
+    .fab-lab:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px rgba(2, 132, 199, 0.48);
+    }
+
+    @media (max-width: 720px) {
+      main { padding: 1.5rem; margin: 1rem; }
+      .deduction-card { grid-template-columns: 1fr; }
+      .fab-lab { bottom: 18px; right: 18px; padding: 0.8rem 1.2rem; font-size: 0.88rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>Pêndulo Simples, Centro de Massa e MCU Associado</h1>
+        <span>Mecânica Clássica • Fundamentação Teórica e Deduções</span>
+      </div>
+      <a href="../index.html" class="btn-voltar">← Voltar ao Catálogo</a>
+    </div>
+  </header>
+
+  <main>
+    <h2>Abordagem Completa do Pêndulo Simples e Físico</h2>
+    <p>
+      Um <strong>pêndulo simples ideal</strong> consiste em uma partícula pontual de massa $m$ suspensa por um fio inextensível de comprimento $L$ e massa desprezível ($m_c = 0$). Quando consideramos a <strong>massa da corda</strong> ($m_c > 0$), o sistema comporta-se como um <strong>pêndulo físico composto</strong>, deslocando o seu centro de massa e alterando seu momento de inércia.
+    </p>
+
+    <h3><span class="step-badge">Etapa 1</span> Geometria, Amplitude e Deslocamento</h3>
+    <div class="deduction-card">
+      <svg viewBox="0 0 180 180">
+        <line x1="20" y1="20" x2="160" y2="20" stroke="#334155" stroke-width="3"/>
+        <line x1="90" y1="20" x2="90" y2="155" stroke="#94A3B8" stroke-dasharray="4,4" stroke-width="1.5"/>
+        <line x1="90" y1="20" x2="142" y2="132" stroke="#0F3D5E" stroke-width="2.5"/>
+        <path d="M 90 65 A 45 45 0 0 0 109 61" fill="none" stroke="#D97706" stroke-width="2"/>
+        <path d="M 90 144 A 124 124 0 0 0 142 132" fill="none" stroke="#0284C7" stroke-width="2.5"/>
+        <circle cx="142" cy="132" r="10" fill="#0284C7"/>
+        <text x="96" y="55" font-size="11" fill="#D97706" font-weight="bold">θ</text>
+        <text x="122" y="75" font-size="11" fill="#0F3D5E" font-weight="bold">L</text>
+        <text x="112" y="152" font-size="11" fill="#0284C7" font-weight="bold">s = L·θ</text>
+      </svg>
+      <div>
+        <p>
+          A posição do pêndulo em relação ao eixo de equilíbrio é medida pelo ângulo $\theta(t)$ (em radianos). O <strong>deslocamento linear ao longo do arco</strong> ($s$) é proporcional ao comprimento $L$:
+        </p>
+        <div class="formula-box">
+          $$s(t) = L \cdot \theta(t) \qquad \text{e} \qquad s_{\text{máx}} = L \cdot \theta_0$$
+        </div>
+        <p>
+          Onde $\theta_0$ é a <strong>amplitude angular máxima</strong>. Caso o eixo de referência seja rotacionado de $\phi_{\text{eixo}}$, a posição absoluta no plano torna-se $\theta_{\text{abs}}(t) = \phi_{\text{eixo}} + \theta(t)$.
+        </p>
+      </div>
+    </div>
+
+    <h3><span class="step-badge">Etapa 2</span> Dinâmica, Direção do Movimento e Aceleração</h3>
+    <div class="deduction-card">
+      <svg viewBox="0 0 180 180">
+        <line x1="90" y1="15" x2="135" y2="115" stroke="#0F3D5E" stroke-width="2"/>
+        <circle cx="135" cy="115" r="8" fill="#0284C7"/>
+        <line x1="135" y1="115" x2="135" y2="170" stroke="#334155" stroke-width="2"/>
+        <polygon points="135,173 131,165 139,165" fill="#334155"/>
+        <text x="140" y="168" font-size="10" fill="#334155" font-weight="bold">P = m·g</text>
+        <line x1="135" y1="115" x2="108" y2="127" stroke="#DC2626" stroke-width="2.5"/>
+        <polygon points="104,129 112,129 109,122" fill="#DC2626"/>
+        <text x="62" y="142" font-size="10" fill="#DC2626" font-weight="bold">Pₜ = -mg·senθ</text>
+        <line x1="135" y1="115" x2="115" y2="70" stroke="#059669" stroke-width="2"/>
+        <text x="98" y="68" font-size="10" fill="#059669" font-weight="bold">T</text>
+      </svg>
+      <div>
+        <p>
+          Decompondo a força peso $\vec{P} = m\vec{g}$ nas direções radial (ao longo do fio) e tangencial (direção instantânea do movimento):
+        </p>
+        <div class="formula-box">
+          $$F_t = m a_t = -m g \sin\theta \implies a_t = -g \sin\theta$$
+        </div>
+        <p>
+          O sinal negativo indica uma <strong>força restauradora</strong>: a aceleração tangencial aponta sempre no sentido oposto ao deslocamento angular, buscando o ponto de equilíbrio. Na direção radial, a resultante fornece a <strong>aceleração centrípeta</strong> e define a <strong>tração no fio ($T$)</strong>:
+        </p>
+        <div class="formula-box">
+          $$T - m g \cos\theta = m a_c = m \frac{v^2}{L} = m \omega^2 L$$
+        </div>
+      </div>
+    </div>
+
+    <h3><span class="step-badge">Etapa 3</span> Velocidade Angular ($\omega$), Velocidade ($v$) e Tempo ($t$)</h3>
+    <div class="deduction-card">
+      <svg viewBox="0 0 180 180">
+        <circle cx="90" cy="85" r="52" fill="none" stroke="#94A3B8" stroke-dasharray="3,3" stroke-width="1.5"/>
+        <line x1="25" y1="155" x2="155" y2="155" stroke="#0284C7" stroke-width="2"/>
+        <line x1="90" y1="85" x2="127" y2="48" stroke="#64748B" stroke-width="1.5"/>
+        <circle cx="127" cy="48" r="5" fill="#64748B"/>
+        <line x1="127" y1="48" x2="127" y2="155" stroke="#CBD5E1" stroke-dasharray="3,3" stroke-width="1.5"/>
+        <circle cx="127" cy="155" r="6" fill="#0284C7"/>
+        <text x="45" y="170" font-size="9.5" fill="#475569">Projeção Horizontal (MHS)</text>
+        <text x="108" y="42" font-size="9.5" fill="#475569">MCU (ω₀)</text>
+      </svg>
+      <div>
+        <p>
+          Como $a_t = L \frac{d^2\theta}{dt^2}$, obtemos a equação diferencial exata: $\frac{d^2\theta}{dt^2} + \frac{g}{L}\sin\theta = 0$. Para pequenas amplitudes ($\theta_0 \lesssim 15^\circ$), vale $\sin\theta \approx \theta$, gerando um <strong>Movimento Harmônico Simples (MHS)</strong> equivalente à sombra (projeção) de um Movimento Circular Uniforme de frequência angular natural $\omega_0$:
+        </p>
+        <div class="formula-box">
+          $$\omega_0 = \sqrt{\frac{g}{L}} \qquad \text{e} \qquad T_{\text{período}} = \frac{2\pi}{\omega_0} = 2\pi\sqrt{\frac{L}{g}}$$
+        </div>
+        <p>
+          Em função do <strong>tempo ($t$)</strong>, o ângulo, a <strong>velocidade angular ($\omega = d\theta/dt$)</strong> e a <strong>velocidade linear ($v = \omega L$)</strong> evoluem como:
+        </p>
+        <div class="formula-box">
+          $$\theta(t) = \theta_0 \cos(\omega_0 t)$$
+          $$\omega(t) = -\theta_0 \omega_0 \sin(\omega_0 t) \implies v(t) = -L \theta_0 \omega_0 \sin(\omega_0 t)$$
+        </div>
+      </div>
+    </div>
+
+    <h3><span class="step-badge">Etapa 4</span> Influência da Massa da Corda ($m_c$) e Centro de Massa</h3>
+    <div class="deduction-card">
+      <svg viewBox="0 0 180 180">
+        <line x1="90" y1="15" x2="90" y2="155" stroke="#0F3D5E" stroke-width="5"/>
+        <circle cx="90" cy="155" r="11" fill="#0284C7"/>
+        <circle cx="90" cy="112" r="5" fill="#D97706" stroke="#FFF" stroke-width="1.5"/>
+        <line x1="55" y1="15" x2="55" y2="112" stroke="#D97706" stroke-width="1.5"/>
+        <text x="15" y="70" font-size="10" fill="#D97706" font-weight="bold">L_cm</text>
+        <text x="100" y="115" font-size="10" fill="#D97706" font-weight="bold">CM</text>
+        <text x="105" y="158" font-size="10" fill="#0284C7" font-weight="bold">m</text>
+      </svg>
+      <div>
+        <p>
+          Se a corda possui massa homogênea $m_c$ distribuída ao longo de $L$, seu próprio centro de gravidade fica em $L/2$. O <strong>Centro de Massa ($L_{\text{cm}}$)</strong> do sistema completo desloca-se para cima:
+        </p>
+        <div class="formula-box">
+          $$L_{\text{cm}} = \frac{m \cdot L + m_c \cdot (L/2)}{m + m_c}$$
+        </div>
+        <p>
+          Pela dinâmica de corpos rígidos ($\tau = I \alpha$), o momento de inércia total em relação ao pivô é $I = m L^2 + \frac{1}{3}m_c L^2$. Assim, a frequência angular e o comprimento equivalente ($L_{\text{eq}}$) tornam-se:
+        </p>
+        <div class="formula-box">
+          $$\omega_0 = \sqrt{\frac{(m + m_c/2)g}{m L + \frac{1}{3}m_c L}} \implies L_{\text{eq}} = L \left(\frac{m + m_c/3}{m + m_c/2}\right)$$
+        </div>
+      </div>
+    </div>
+
+    <h3><span class="step-badge">Etapa 5</span> Trabalho ($W$) e Energia Mecânica</h3>
+    <p>
+      A força de tração $\vec{T}$ é sempre perpendicular ao deslocamento $\vec{ds}$, portanto <strong>o trabalho da tração é nulo ($W_T = 0$)</strong>. Apenas a força peso realiza trabalho ao variar a altura vertical $h(\theta) = L_{\text{cm}}(1 - \cos\theta)$:
+    </p>
+    <div class="formula-box">
+      $$W_P = -\Delta U_g = M_{\text{total}} \cdot g \cdot L_{\text{cm}} (\cos\theta - \cos\theta_0)$$
+    </div>
+    <p>
+      Pelo Teorema Trabalho-Energia Cinética ($W_{\text{total}} = \Delta K$), a velocidade exata em qualquer ângulo (válida inclusive para grandes ângulos onde o MHS deixa de ser exato) é obtida diretamente por:
+    </p>
+    <div class="formula-box">
+      $$E_{\text{mec}} = K + U_g = \frac{1}{2} I \omega^2 + M_{\text{total}} g L_{\text{cm}} (1 - \cos\theta) = \text{constante}$$
+    </div>
+
+    <h3>Resumo das Variáveis Calculadas</h3>
+    <table class="vars-table">
+      <thead>
+        <tr>
+          <th>Variável</th>
+          <th>Símbolo</th>
+          <th>Relação Fundamental</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Deslocamento Linear</td><td>$s(t)$</td><td>$s = L \cdot \theta$</td></tr>
+        <tr><td>Velocidade Angular</td><td>$\omega(t)$</td><td>$\omega = d\theta/dt$</td></tr>
+        <tr><td>Velocidade Tangencial</td><td>$v(t)$</td><td>$v = \omega \cdot L$</td></tr>
+        <tr><td>Aceleração Tangencial</td><td>$a_t(t)$</td><td>$a_t = -\frac{L}{L_{\text{eq}}} g \sin\theta$</td></tr>
+        <tr><td>Aceleração Centrípeta</td><td>$a_c(t)$</td><td>$a_c = \omega^2 \cdot L = v^2 / L$</td></tr>
+        <tr><td>Tração no Fio</td><td>$T(t)$</td><td>$T = m g \cos\theta + m \omega^2 L$</td></tr>
+        <tr><td>Trabalho da Gravidade</td><td>$W_P$</td><td>$W_P = M g L_{\text{cm}}(\cos\theta - \cos\theta_0)$</td></tr>
+        <tr><td>Centro de Massa</td><td>$L_{\text{cm}}$</td><td>$L_{\text{cm}} = \frac{m L + m_c (L/2)}{m + m_c}$</td></tr>
+      </tbody>
+    </table>
+  </main>
+
+  <!-- Botão flutuante para abrir o Laboratório em tela cheia -->
+  <a href="./pendulo-simples-sim.html" class="fab-lab">
+    <span>Abrir Laboratório Interativo</span>
+    <span>→</span>
+  </a>
+
+</body>
+</html>
