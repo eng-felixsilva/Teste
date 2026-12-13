@@ -118,7 +118,7 @@
       align-items: start;
     }
 
-    .deduction-card svg {
+    .deduction-card > svg {
       width: 100%;
       height: auto;
       background: #FFF;
@@ -126,6 +126,18 @@
       border-radius: 8px;
       position: sticky;
       top: 1.5rem;
+    }
+
+    /* Proteção para evitar que SVGs internos do KaTeX (como raízes quadradas) quebrem */
+    .katex svg {
+      position: static !important;
+      background: transparent !important;
+      border: none !important;
+    }
+    .katex-display {
+      margin: 0.5rem 0 !important;
+      overflow-x: auto;
+      overflow-y: hidden;
     }
 
     .formula-box {
@@ -137,7 +149,6 @@
       overflow-x: auto;
     }
 
-    /* Bloco de descrição das variáveis abaixo das fórmulas */
     .where-block {
       background: #FFFFFF;
       border: 1px solid #E2E8F0;
@@ -188,7 +199,6 @@
     }
     .vars-table th { background: #F1F5F9; color: var(--header-bg); }
 
-    /* BOTÃO FLUTUANTE PARA O LABORATÓRIO */
     .fab-lab {
       position: fixed;
       bottom: 28px;
@@ -216,7 +226,7 @@
     @media (max-width: 720px) {
       main { padding: 1.5rem; margin: 1rem; }
       .deduction-card { grid-template-columns: 1fr; }
-      .deduction-card svg { position: static; }
+      .deduction-card > svg { position: static; }
       .fab-lab { bottom: 18px; right: 18px; padding: 0.8rem 1.2rem; font-size: 0.88rem; }
     }
   </style>
@@ -258,7 +268,8 @@
           A posição do pêndulo em relação ao eixo de equilíbrio é medida pelo ângulo $\theta(t)$. O <strong>deslocamento linear ao longo do arco</strong> ($s$) é proporcional ao comprimento $L$:
         </p>
         <div class="formula-box">
-          $$s(t) = L \cdot \theta(t) \qquad \text{e} \qquad s_{\text{máx}} = L \cdot \theta_0$$
+          $$s(t) = L \cdot \theta(t)$$
+          $$s_{\text{máx}} = L \cdot \theta_0$$
         </div>
         <div class="where-block">
           <span class="where-title">Onde:</span>
@@ -346,46 +357,4 @@
         <line x1="127" y1="48" x2="127" y2="155" stroke="#CBD5E1" stroke-dasharray="3,3" stroke-width="1.5"/>
         <circle cx="127" cy="155" r="6" fill="#0284C7"/>
         <text x="45" y="170" font-size="9.5" fill="#475569">Projeção Horizontal (MHS)</text>
-        <text x="108" y="42" font-size="9.5" fill="#475569">MCU (ω₀)</text>
-      </svg>
-      <div>
-        <p>
-          Para pequenas amplitudes ($\theta_0 \lesssim 15^\circ$), vale a aproximação $\sin\theta \approx \theta$, gerando um <strong>Movimento Harmônico Simples (MHS)</strong> equivalente à sombra (projeção) de um Movimento Circular Uniforme de frequência angular natural $\omega_0$:
-        </p>
-        <div class="formula-box">
-          $$\omega_0 = \sqrt{\frac{g}{L}} \qquad \text{e} \qquad T_{\text{período}} = \frac{2\pi}{\omega_0} = 2\pi\sqrt{\frac{L}{g}}$$
-        </div>
-        <div class="where-block">
-          <span class="where-title">Onde:</span>
-          <ul>
-            <li>$\omega_0$ é a frequência angular natural (velocidade angular do MCU associado), medida em radianos por segundo ($\text{rad/s}$);</li>
-            <li>$T_{\text{período}}$ é o período de uma oscilação completa (ida e volta), medido em segundos ($\text{s}$).</li>
-          </ul>
-        </div>
-        <p>
-          Em função do <strong>tempo ($t$)</strong>, o deslocamento angular, a velocidade angular e a velocidade linear evoluem como:
-        </p>
-        <div class="formula-box">
-          $$\theta(t) = \theta_0 \cos(\omega_0 t)$$
-          $$\omega(t) = -\theta_0 \omega_0 \sin(\omega_0 t) \implies v(t) = -L \theta_0 \omega_0 \sin(\omega_0 t)$$
-        </div>
-        <div class="where-block">
-          <span class="where-title">Onde:</span>
-          <ul>
-            <li>$t$ é o tempo decorrido desde o início do movimento, medido em segundos ($\text{s}$);</li>
-            <li>$\theta(t)$ é o ângulo no instante $t$, medido em radianos ($\text{rad}$);</li>
-            <li>$\omega(t)$ é a velocidade angular instantânea no tempo $t$, medida em radianos por segundo ($\text{rad/s}$);</li>
-            <li>$v(t)$ é a velocidade linear tangencial no tempo $t$, medida em metros por segundo ($\text{m/s}$).</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <!-- ETAPA 4 -->
-    <h3><span class="step-badge">Etapa 4</span> Influência da Massa da Corda ($m_c$) e Centro de Massa</h3>
-    <div class="deduction-card">
-      <svg viewBox="0 0 180 180">
-        <line x1="90" y1="15" x2="90" y2="155" stroke="#0F3D5E" stroke-width="5"/>
-        <circle cx="90" cy="155" r="11" fill="#0284C7"/>
-        <circle cx="90" cy="112" r="5" fill="#D97706" stroke="#FFF" stroke-width="1.5"/>
-        <line x1="55" y1="15" x2="55" y2="112" stroke="#D97706" stroke-width="1.5"/>
+        <text x="108" y="42" font-size="9.5" fill="#475569">MCU (
