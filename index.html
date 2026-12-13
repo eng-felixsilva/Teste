@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratórios Virtuais de Estudo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --header-bg: #0F3D5E;
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+      --card-bg: #FFFFFF;
+      --card-border: #E2E8F0;
+      --accent: #0284C7;
+      --bar-area: #E0F2FE;
+      --bar-disc: #DBEAFE;
+      --bar-topico: #EEF2FF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    /* Cabeçalho */
+    header {
+      background-color: var(--header-bg);
+      color: #FFFFFF;
+      padding: 2.5rem 2rem;
+      position: relative;
+    }
+
+    .header-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      color: #CBD5E1;
+      font-style: italic;
+      font-size: 1rem;
+    }
+
+    .btn-sugestao {
+      background-color: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: background 0.2s;
+    }
+
+    .btn-sugestao:hover {
+      background-color: rgba(255, 255, 255, 0.24);
+    }
+
+    /* Barras de Hierarquia que sobem */
+    .hierarchy-bars {
+      width: 100%;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    .level-bar {
+      padding: 0.75rem 1.5rem;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border-bottom: 1px solid #CBD5E1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.75rem;
+      animation: slideUp 0.25s ease-out;
+    }
+
+    .level-bar.area { background-color: var(--bar-area); color: #0369A1; }
+    .level-bar.disciplina { background-color: var(--bar-disc); color: #1D4ED8; }
+    .level-bar.topico { background-color: var(--bar-topico); color: #4338CA; }
+
+    .level-bar button {
+      background: transparent;
+      border: 1px solid currentColor;
+      color: inherit;
+      font-size: 0.75rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+      opacity: 0.8;
+    }
+
+    .level-bar button:hover { opacity: 1; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Área de Conteúdo Principal */
+    main {
+      max-width: 1100px;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Grade de Cards (Áreas, Disciplinas, Tópicos) */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 1.4rem 1.2rem;
+      text-align: center;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 16px rgba(15, 61, 94, 0.08);
+    }
+
+    /* Lista de Subtópicos (Nível Final) */
+    .subtopics-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .subtopic-item {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 1.5rem;
+      align-items: center;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .subtopic-item:hover {
+      border-color: var(--accent);
+      box-shadow: 0 6px 14px rgba(15, 61, 94, 0.06);
+    }
+
+    .subtopic-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--header-bg);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .subtopic-title::before {
+      content: "•";
+      color: var(--accent);
+      font-size: 1.4rem;
+    }
+
+    .subtopic-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 680px) {
+      .subtopic-item { grid-template-columns: 1fr; gap: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-container">
+      <div>
+        <h1>Laboratórios Virtuais de Estudo</h1>
+        <p>“Aprender visualmente transforma conceitos abstratos em intuição.”</p>
+      </div>
+      <a class="btn-sugestao" href="https://github.com/eng-felixsilva/Teste/issues/new" target="_blank">
+        Deixe uma sugestão
+      </a>
+    </div>
+  </header>
+
+  <!-- Barras dinâmicas da hierarquia -->
+  <div id="hierarchy-bars" class="hierarchy-bars"></div>
+
+  <!-- Conteúdo dinâmico (Cards ou Subtópicos) -->
+  <main id="content-area"></main>
+
+  <script>
+    // =========================================================================
+    // ESTRUTURA DE DADOS DO SEU REPOSITÓRIO
+    // Para adicionar novos assuntos ou labs, basta editar este objeto!
+    // =========================================================================
+    const catalogo = {
+      "Engenharia & Física": {
+        "Mecânica Clássica": {
+          "Cinemática e Oscilações": [
+            {
+              titulo: "Pêndulo Simples",
+              resumo: "Simulação interativa do período de oscilação alterando comprimento da haste, gravidade e ângulo inicial.",
+              link: "./labs/pendulo-simples.html"
+            },
+            {
+              titulo: "Lançamento Oblíquo",
+              resumo: "Visualização vetorial da velocidade e trajetória parabólica com e sem resistência do ar.",
+              link: "./labs/lancamento-obliquo.html"
+            }
+          ],
+          "Estática das Estruturas": [
+            {
+              titulo: "Diagrama de Esforços em Vigas",
+              resumo: "Cálculo visual de reações de apoio, força cortante e momento fletor em tempo real.",
+              link: "./labs/vigas-isostaticas.html"
+            }
+          ]
+        },
+        "Eletromagnetismo": {
+          "Circuitos Elétricos": [
+            {
+              titulo: "Lei de Ohm e Associação de Resistores",
+              resumo: "Laboratório visual de corrente contínua para observar quedas de tensão em série e paralelo.",
+              link: "./labs/circuitos-dc.html"
+            }
+          ]
+        }
+      },
+      "Computação & Dados": {
+        "Algoritmos": {
+          "Ordenação e Busca": [
+            {
+              titulo: "Algoritmos de Ordenação Visual",
+              resumo: "Comparação passo a passo entre Bubble Sort, Merge Sort e Quick Sort com barras animadas.",
+              link: "./labs/ordenacao.html"
+            }
+          ]
+        }
+      },
+      "Matemática": {
+        "Cálculo": {
+          "Derivadas e Integrais": [
+            {
+              titulo: "Interpretação Geométrica da Derivada",
+              resumo: "Mova o ponto sobre a curva e observe a reta secante se aproximar da reta tangente.",
+              link: "./labs/derivada-tangente.html"
+            }
+          ]
+        }
+      }
+    };
+
+    // Estado atual da navegação
+    let selecao = { area: null, disciplina: null, topico: null };
+
+    const barsContainer = document.getElementById("hierarchy-bars");
+    const contentArea = document.getElementById("content-area");
+
+    function renderizar() {
+      barsContainer.innerHTML = "";
+      contentArea.innerHTML = "";
+
+      // 1. Nível Inicial: Escolher Área
+      if (!selecao.area) {
+        barsContainer.innerHTML = `<div class="level-bar area">Selecione uma Área de Estudo</div>`;
+        renderizarCards(Object.keys(catalogo), (areaEscolhida) => {
+          selecao.area = areaEscolhida;
+          renderizar();
+        });
+        return;
+      }
+
+      // Barra da Área selecionada (com botão para trocar)
+      barsContainer.innerHTML += `
+        <div class="level-bar area">
+          <span>Área: ${selecao.area}</span>
+          <button onclick="resetarNivel('area')">Trocar</button>
+        </div>
+      `;
+
+      // 2. Nível 2: Escolher Disciplina
+      if (!selecao.disciplina) {
+        barsContainer.innerHTML += `<div class="level-bar disciplina">Selecione uma Disciplina</div>`;
+        const disciplinas = Object.keys(catalogo[selecao.area]);
+        renderizarCards(disciplinas, (discEscolhida) => {
+          selecao.disciplina = discEscolhida;
+          renderizar();
+        });
+        return;
+      }
+
+      // Barra da Disciplina selecionada
+      barsContainer.innerHTML += `
+        <div class="level-bar disciplina">
+          <span>Disciplina: ${selecao.disciplina}</span>
+          <button onclick="resetarNivel('disciplina')">Trocar</button>
+        </div>
+      `;
+
+      // 3. Nível 3: Escolher Tópico
+      if (!selecao.topico) {
+        barsContainer.innerHTML += `<div class="level-bar topico">Selecione um Tópico</div>`;
+        const topicos = Object.keys(catalogo[selecao.area][selecao.disciplina]);
+        renderizarCards(topicos, (topicoEscolhido) => {
+          selecao.topico = topicoEscolhido;
+          renderizar();
+        });
+        return;
+      }
+
+      // Barra do Tópico selecionado
+      barsContainer.innerHTML += `
+        <div class="level-bar topico">
+          <span>Tópico: ${selecao.topico}</span>
+          <button onclick="resetarNivel('topico')">Trocar</button>
+        </div>
+      `;
+
+      // 4. Nível Final: Lista de Subtópicos com links para os Labs
+      const subtopicos = catalogo[selecao.area][selecao.disciplina][selecao.topico];
+      const lista = document.createElement("div");
+      lista.className = "subtopics-list";
+
+      subtopicos.forEach((sub) => {
+        const item = document.createElement("a");
+        item.className = "subtopic-item";
+        item.href = sub.link;
+        item.innerHTML = `
+          <div class="subtopic-title">${sub.titulo}</div>
+          <div class="subtopic-desc">${sub.resumo}</div>
+        `;
+        lista.appendChild(item);
+      });
+
+      contentArea.appendChild(lista);
+    }
+
+    function renderizarCards(itens, aoClicar) {
+      const grid = document.createElement("div");
+      grid.className = "cards-grid";
+
+      itens.forEach((texto) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.textContent = texto;
+        card.onclick = () => aoClicar(texto);
+        grid.appendChild(card);
+      });
+
+      contentArea.appendChild(grid);
+    }
+
+    function resetarNivel(nivel) {
+      if (nivel === "area") selecao = { area: null, disciplina: null, topico: null };
+      if (nivel === "disciplina") selecao = { ...selecao, disciplina: null, topico: null };
+      if (nivel === "topico") selecao = { ...selecao, topico: null };
+      renderizar();
+    }
+
+    // Inicializa a página
+    renderizar();
+  </script>
+</body>
+</html>
