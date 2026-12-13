@@ -115,7 +115,7 @@
       display: grid;
       grid-template-columns: 200px 1fr;
       gap: 1.5rem;
-      align-items: center;
+      align-items: start;
     }
 
     .deduction-card svg {
@@ -124,6 +124,8 @@
       background: #FFF;
       border: 1px solid #E2E8F0;
       border-radius: 8px;
+      position: sticky;
+      top: 1.5rem;
     }
 
     .formula-box {
@@ -131,8 +133,46 @@
       border: 1px solid #BAE6FD;
       border-radius: 6px;
       padding: 0.75rem 1.1rem;
-      margin: 0.85rem 0;
+      margin: 0.85rem 0 0.5rem 0;
       overflow-x: auto;
+    }
+
+    /* Bloco de descrição das variáveis abaixo das fórmulas */
+    .where-block {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+      padding: 0.65rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      color: #334155;
+    }
+
+    .where-block .where-title {
+      font-weight: 600;
+      color: var(--header-bg);
+      margin-bottom: 0.35rem;
+      display: block;
+    }
+
+    .where-block ul {
+      list-style: none;
+      padding-left: 0.25rem;
+    }
+
+    .where-block li {
+      position: relative;
+      padding-left: 1rem;
+      margin-bottom: 0.25rem;
+      line-height: 1.55;
+    }
+
+    .where-block li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: bold;
     }
 
     .vars-table {
@@ -176,6 +216,7 @@
     @media (max-width: 720px) {
       main { padding: 1.5rem; margin: 1rem; }
       .deduction-card { grid-template-columns: 1fr; }
+      .deduction-card svg { position: static; }
       .fab-lab { bottom: 18px; right: 18px; padding: 0.8rem 1.2rem; font-size: 0.88rem; }
     }
   </style>
@@ -198,6 +239,7 @@
       Um <strong>pêndulo simples ideal</strong> consiste em uma partícula pontual de massa $m$ suspensa por um fio inextensível de comprimento $L$ e massa desprezível ($m_c = 0$). Quando consideramos a <strong>massa da corda</strong> ($m_c > 0$), o sistema comporta-se como um <strong>pêndulo físico composto</strong>, deslocando o seu centro de massa e alterando seu momento de inércia.
     </p>
 
+    <!-- ETAPA 1 -->
     <h3><span class="step-badge">Etapa 1</span> Geometria, Amplitude e Deslocamento</h3>
     <div class="deduction-card">
       <svg viewBox="0 0 180 180">
@@ -213,17 +255,38 @@
       </svg>
       <div>
         <p>
-          A posição do pêndulo em relação ao eixo de equilíbrio é medida pelo ângulo $\theta(t)$ (em radianos). O <strong>deslocamento linear ao longo do arco</strong> ($s$) é proporcional ao comprimento $L$:
+          A posição do pêndulo em relação ao eixo de equilíbrio é medida pelo ângulo $\theta(t)$. O <strong>deslocamento linear ao longo do arco</strong> ($s$) é proporcional ao comprimento $L$:
         </p>
         <div class="formula-box">
           $$s(t) = L \cdot \theta(t) \qquad \text{e} \qquad s_{\text{máx}} = L \cdot \theta_0$$
         </div>
+        <div class="where-block">
+          <span class="where-title">Onde:</span>
+          <ul>
+            <li>$s(t)$ é o deslocamento linear instantâneo ao longo do arco, medido em metros ($\text{m}$);</li>
+            <li>$s_{\text{máx}}$ é o deslocamento linear máximo (amplitude linear), medido em metros ($\text{m}$);</li>
+            <li>$L$ é o comprimento da corda (distância do pivô ao corpo), medido em metros ($\text{m}$);</li>
+            <li>$\theta(t)$ é o deslocamento angular instantâneo em relação ao eixo de equilíbrio, medido em radianos ($\text{rad}$);</li>
+            <li>$\theta_0$ é a amplitude angular máxima da oscilação, medida em radianos ($\text{rad}$).</li>
+          </ul>
+        </div>
         <p>
-          Onde $\theta_0$ é a <strong>amplitude angular máxima</strong>. Caso o eixo de referência seja rotacionado de $\phi_{\text{eixo}}$, a posição absoluta no plano torna-se $\theta_{\text{abs}}(t) = \phi_{\text{eixo}} + \theta(t)$.
+          Caso o eixo de referência seja rotacionado de um ângulo $\phi_{\text{eixo}}$, a posição angular absoluta no plano torna-se:
         </p>
+        <div class="formula-box">
+          $$\theta_{\text{abs}}(t) = \phi_{\text{eixo}} + \theta(t)$$
+        </div>
+        <div class="where-block">
+          <span class="where-title">Onde:</span>
+          <ul>
+            <li>$\theta_{\text{abs}}(t)$ é o ângulo total medido a partir da vertical gravitacional, em radianos ($\text{rad}$);</li>
+            <li>$\phi_{\text{eixo}}$ é a direção (inclinação) escolhida para o eixo de equilíbrio, em radianos ($\text{rad}$).</li>
+          </ul>
+        </div>
       </div>
     </div>
 
+    <!-- ETAPA 2 -->
     <h3><span class="step-badge">Etapa 2</span> Dinâmica, Direção do Movimento e Aceleração</h3>
     <div class="deduction-card">
       <svg viewBox="0 0 180 180">
@@ -240,20 +303,39 @@
       </svg>
       <div>
         <p>
-          Decompondo a força peso $\vec{P} = m\vec{g}$ nas direções radial (ao longo do fio) e tangencial (direção instantânea do movimento):
+          Decompondo a força peso $\vec{P} = m\vec{g}$ na direção tangencial (direção instantânea do movimento ao longo da trajetória curva):
         </p>
         <div class="formula-box">
-          $$F_t = m a_t = -m g \sin\theta \implies a_t = -g \sin\theta$$
+          $$F_t = m \cdot a_t = -m \cdot g \cdot \sin\theta \implies a_t = -g \cdot \sin\theta$$
+        </div>
+        <div class="where-block">
+          <span class="where-title">Onde:</span>
+          <ul>
+            <li>$F_t$ é a força restauradora tangencial resultante, medida em newtons ($\text{N}$);</li>
+            <li>$m$ é a massa do corpo suspenso na extremidade, medida em quilogramas ($\text{kg}$);</li>
+            <li>$a_t$ é a aceleração escalar tangencial (ao longo do arco), medida em metros por segundo ao quadrado ($\text{m/s}^2$);</li>
+            <li>$g$ é a aceleração da gravidade local, medida em metros por segundo ao quadrado ($\text{m/s}^2$).</li>
+          </ul>
         </div>
         <p>
-          O sinal negativo indica uma <strong>força restauradora</strong>: a aceleração tangencial aponta sempre no sentido oposto ao deslocamento angular, buscando o ponto de equilíbrio. Na direção radial, a resultante fornece a <strong>aceleração centrípeta</strong> e define a <strong>tração no fio ($T$)</strong>:
+          Na direção radial (ao longo do fio), a resultante das forças fornece a aceleração centrípeta e determina a <strong>tração no fio ($T$)</strong>:
         </p>
         <div class="formula-box">
-          $$T - m g \cos\theta = m a_c = m \frac{v^2}{L} = m \omega^2 L$$
+          $$T - m \cdot g \cdot \cos\theta = m \cdot a_c = m \cdot \frac{v^2}{L} = m \cdot \omega^2 \cdot L$$
+        </div>
+        <div class="where-block">
+          <span class="where-title">Onde:</span>
+          <ul>
+            <li>$T$ é a força de tração exercida pela corda, medida em newtons ($\text{N}$);</li>
+            <li>$a_c$ é a aceleração centrípeta (apontada para o pivô), medida em metros por segundo ao quadrado ($\text{m/s}^2$);</li>
+            <li>$v$ é a velocidade escalar linear (tangencial) instantânea, medida em metros por segundo ($\text{m/s}$);</li>
+            <li>$\omega$ é a velocidade angular instantânea do pêndulo, medida em radianos por segundo ($\text{rad/s}$).</li>
+          </ul>
         </div>
       </div>
     </div>
 
+    <!-- ETAPA 3 -->
     <h3><span class="step-badge">Etapa 3</span> Velocidade Angular ($\omega$), Velocidade ($v$) e Tempo ($t$)</h3>
     <div class="deduction-card">
       <svg viewBox="0 0 180 180">
@@ -268,21 +350,38 @@
       </svg>
       <div>
         <p>
-          Como $a_t = L \frac{d^2\theta}{dt^2}$, obtemos a equação diferencial exata: $\frac{d^2\theta}{dt^2} + \frac{g}{L}\sin\theta = 0$. Para pequenas amplitudes ($\theta_0 \lesssim 15^\circ$), vale $\sin\theta \approx \theta$, gerando um <strong>Movimento Harmônico Simples (MHS)</strong> equivalente à sombra (projeção) de um Movimento Circular Uniforme de frequência angular natural $\omega_0$:
+          Para pequenas amplitudes ($\theta_0 \lesssim 15^\circ$), vale a aproximação $\sin\theta \approx \theta$, gerando um <strong>Movimento Harmônico Simples (MHS)</strong> equivalente à sombra (projeção) de um Movimento Circular Uniforme de frequência angular natural $\omega_0$:
         </p>
         <div class="formula-box">
           $$\omega_0 = \sqrt{\frac{g}{L}} \qquad \text{e} \qquad T_{\text{período}} = \frac{2\pi}{\omega_0} = 2\pi\sqrt{\frac{L}{g}}$$
         </div>
+        <div class="where-block">
+          <span class="where-title">Onde:</span>
+          <ul>
+            <li>$\omega_0$ é a frequência angular natural (velocidade angular do MCU associado), medida em radianos por segundo ($\text{rad/s}$);</li>
+            <li>$T_{\text{período}}$ é o período de uma oscilação completa (ida e volta), medido em segundos ($\text{s}$).</li>
+          </ul>
+        </div>
         <p>
-          Em função do <strong>tempo ($t$)</strong>, o ângulo, a <strong>velocidade angular ($\omega = d\theta/dt$)</strong> e a <strong>velocidade linear ($v = \omega L$)</strong> evoluem como:
+          Em função do <strong>tempo ($t$)</strong>, o deslocamento angular, a velocidade angular e a velocidade linear evoluem como:
         </p>
         <div class="formula-box">
           $$\theta(t) = \theta_0 \cos(\omega_0 t)$$
           $$\omega(t) = -\theta_0 \omega_0 \sin(\omega_0 t) \implies v(t) = -L \theta_0 \omega_0 \sin(\omega_0 t)$$
         </div>
+        <div class="where-block">
+          <span class="where-title">Onde:</span>
+          <ul>
+            <li>$t$ é o tempo decorrido desde o início do movimento, medido em segundos ($\text{s}$);</li>
+            <li>$\theta(t)$ é o ângulo no instante $t$, medido em radianos ($\text{rad}$);</li>
+            <li>$\omega(t)$ é a velocidade angular instantânea no tempo $t$, medida em radianos por segundo ($\text{rad/s}$);</li>
+            <li>$v(t)$ é a velocidade linear tangencial no tempo $t$, medida em metros por segundo ($\text{m/s}$).</li>
+          </ul>
+        </div>
       </div>
     </div>
 
+    <!-- ETAPA 4 -->
     <h3><span class="step-badge">Etapa 4</span> Influência da Massa da Corda ($m_c$) e Centro de Massa</h3>
     <div class="deduction-card">
       <svg viewBox="0 0 180 180">
@@ -290,67 +389,3 @@
         <circle cx="90" cy="155" r="11" fill="#0284C7"/>
         <circle cx="90" cy="112" r="5" fill="#D97706" stroke="#FFF" stroke-width="1.5"/>
         <line x1="55" y1="15" x2="55" y2="112" stroke="#D97706" stroke-width="1.5"/>
-        <text x="15" y="70" font-size="10" fill="#D97706" font-weight="bold">L_cm</text>
-        <text x="100" y="115" font-size="10" fill="#D97706" font-weight="bold">CM</text>
-        <text x="105" y="158" font-size="10" fill="#0284C7" font-weight="bold">m</text>
-      </svg>
-      <div>
-        <p>
-          Se a corda possui massa homogênea $m_c$ distribuída ao longo de $L$, seu próprio centro de gravidade fica em $L/2$. O <strong>Centro de Massa ($L_{\text{cm}}$)</strong> do sistema completo desloca-se para cima:
-        </p>
-        <div class="formula-box">
-          $$L_{\text{cm}} = \frac{m \cdot L + m_c \cdot (L/2)}{m + m_c}$$
-        </div>
-        <p>
-          Pela dinâmica de corpos rígidos ($\tau = I \alpha$), o momento de inércia total em relação ao pivô é $I = m L^2 + \frac{1}{3}m_c L^2$. Assim, a frequência angular e o comprimento equivalente ($L_{\text{eq}}$) tornam-se:
-        </p>
-        <div class="formula-box">
-          $$\omega_0 = \sqrt{\frac{(m + m_c/2)g}{m L + \frac{1}{3}m_c L}} \implies L_{\text{eq}} = L \left(\frac{m + m_c/3}{m + m_c/2}\right)$$
-        </div>
-      </div>
-    </div>
-
-    <h3><span class="step-badge">Etapa 5</span> Trabalho ($W$) e Energia Mecânica</h3>
-    <p>
-      A força de tração $\vec{T}$ é sempre perpendicular ao deslocamento $\vec{ds}$, portanto <strong>o trabalho da tração é nulo ($W_T = 0$)</strong>. Apenas a força peso realiza trabalho ao variar a altura vertical $h(\theta) = L_{\text{cm}}(1 - \cos\theta)$:
-    </p>
-    <div class="formula-box">
-      $$W_P = -\Delta U_g = M_{\text{total}} \cdot g \cdot L_{\text{cm}} (\cos\theta - \cos\theta_0)$$
-    </div>
-    <p>
-      Pelo Teorema Trabalho-Energia Cinética ($W_{\text{total}} = \Delta K$), a velocidade exata em qualquer ângulo (válida inclusive para grandes ângulos onde o MHS deixa de ser exato) é obtida diretamente por:
-    </p>
-    <div class="formula-box">
-      $$E_{\text{mec}} = K + U_g = \frac{1}{2} I \omega^2 + M_{\text{total}} g L_{\text{cm}} (1 - \cos\theta) = \text{constante}$$
-    </div>
-
-    <h3>Resumo das Variáveis Calculadas</h3>
-    <table class="vars-table">
-      <thead>
-        <tr>
-          <th>Variável</th>
-          <th>Símbolo</th>
-          <th>Relação Fundamental</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td>Deslocamento Linear</td><td>$s(t)$</td><td>$s = L \cdot \theta$</td></tr>
-        <tr><td>Velocidade Angular</td><td>$\omega(t)$</td><td>$\omega = d\theta/dt$</td></tr>
-        <tr><td>Velocidade Tangencial</td><td>$v(t)$</td><td>$v = \omega \cdot L$</td></tr>
-        <tr><td>Aceleração Tangencial</td><td>$a_t(t)$</td><td>$a_t = -\frac{L}{L_{\text{eq}}} g \sin\theta$</td></tr>
-        <tr><td>Aceleração Centrípeta</td><td>$a_c(t)$</td><td>$a_c = \omega^2 \cdot L = v^2 / L$</td></tr>
-        <tr><td>Tração no Fio</td><td>$T(t)$</td><td>$T = m g \cos\theta + m \omega^2 L$</td></tr>
-        <tr><td>Trabalho da Gravidade</td><td>$W_P$</td><td>$W_P = M g L_{\text{cm}}(\cos\theta - \cos\theta_0)$</td></tr>
-        <tr><td>Centro de Massa</td><td>$L_{\text{cm}}$</td><td>$L_{\text{cm}} = \frac{m L + m_c (L/2)}{m + m_c}$</td></tr>
-      </tbody>
-    </table>
-  </main>
-
-  <!-- Botão flutuante para abrir o Laboratório em tela cheia -->
-  <a href="./pendulo-simples-simulacao.html" class="fab-lab">
-    <span>Abrir Laboratório Interativo</span>
-    <span>→</span>
-  </a>
-
-</body>
-</html>
