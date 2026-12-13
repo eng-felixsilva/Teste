@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Virtual: Pêndulo Simples e Físico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <!-- KaTeX para renderização matemática nítida -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+  <style>
+    :root {
+      --bg-page: #F1F5F9;
+      --header-bg: #0F3D5E;
+      --panel-bg: #FFFFFF;
+      --border: #CBD5E1;
+      --text-main: #1E293B;
+      --text-muted: #475569;
+      --accent: #0284C7;
+      --accent-soft: #E0F2FE;
+      --danger: #DC2626;
+      --success: #059669;
+      --warning: #D97706;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Cabeçalho Superior */
+    header {
+      background-color: var(--header-bg);
+      color: #FFFFFF;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      z-index: 10;
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    header span {
+      font-size: 0.8rem;
+      color: #BAE6FD;
+      display: block;
+    }
+
+    .btn-voltar {
+      background: rgba(255,255,255,0.15);
+      color: #FFF;
+      text-decoration: none;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border: 1px solid rgba(255,255,255,0.25);
+      transition: background 0.2s;
+    }
+    .btn-voltar:hover { background: rgba(255,255,255,0.25); }
+
+    /* Layout Principal em 3 Partes */
+    .workspace {
+      display: grid;
+      grid-template-columns: 46% 54%;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Coluna Esquerda (Dividida em Controles em cima + Animação embaixo) */
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      background: var(--panel-bg);
+      overflow: hidden;
+    }
+
+    /* Parte 1: Controles e Variáveis em Tempo Real */
+    .controls-panel {
+      padding: 0.9rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+      overflow-y: auto;
+      max-height: 46%;
+      background: #F8FAFC;
+    }
+
+    .panel-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--header-bg);
+      margin-bottom: 0.65rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sim-buttons {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .sim-buttons button {
+      padding: 0.25rem 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: #FFF;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+    .sim-buttons button.primary {
+      background: var(--accent);
+      color: #FFF;
+      border-color: var(--accent);
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem 1rem;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      font-size: 0.78rem;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 500;
+      margin-bottom: 0.15rem;
+    }
+
+    .control-header span.val {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .toggles-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 0.65rem;
+      padding-top: 0.55rem;
+      border-top: 1px dashed var(--border);
+      font-size: 0.76rem;
+    }
+
+    .toggles-row label {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Telemetria numérica compacta */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.35rem;
+      margin-top: 0.65rem;
+    }
+
+    .tel-box {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 5px;
+      padding: 0.3rem 0.45rem;
+    }
+
+    .tel-label {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+    }
+
+    .tel-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* Parte 2: Área da Animação Canvas */
+    .canvas-panel {
+      flex: 1;
+      position: relative;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      min-height: 260px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .canvas-legend {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid #E2E8F0;
+      pointer-events: none;
+    }
+
+    .legend-item { display: flex; align-items: center; gap: 4px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    /* Parte 3: Coluna Direita (Teoria e Deduções Ilustradas) */
+    .theory-column {
+      padding: 1.75rem 2.2rem;
+      overflow-y: auto;
+      background: #FFFFFF;
+      line-height: 1.68;
+    }
+
+    .theory-column h2 {
+      color: var(--header-bg);
+      font-size: 1.35rem;
+      margin-bottom: 0.5rem;
+      border-bottom: 2px solid var(--accent-soft);
+      padding-bottom: 0.4rem;
+    }
+
+    .theory-column h3 {
+      color: #0369A1;
+      font-size: 1.08rem;
+      margin-top: 1.8rem;
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .step-badge {
+      background: var(--accent);
+      color: #FFF;
+      font-size: 0.75rem;
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .theory-column p {
+      margin-bottom: 0.85rem;
+      color: #334155;
+      font-size: 0.94rem;
+    }
+
+    .deduction-card {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      margin: 1rem 0;
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      gap: 1.1rem;
+      align-items: center;
+    }
+
+    .deduction-card svg {
+      width: 100%;
+      height: auto;
+      background: #FFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+    }
+
+    .formula-box {
+      background: #F0F9FF;
+      border: 1px solid #BAE6FD;
+      border-radius: 6px;
+      padding: 0.65rem 1rem;
+      margin: 0.7rem 0;
+      overflow-x: auto;
+      font-size: 0.95rem;
+    }
+
+    .vars-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.86rem;
+    }
+    .vars-table th, .vars-table td {
+      border: 1px solid #E2E8F0;
+      padding: 0.5rem 0.7rem;
+      text-align: left;
+    }
+    .vars-table th {
+      background: #F1F5F9;
+      color: var(--header-bg);
+    }
+
+    @media (max-width: 960px) {
+      body { height: auto; overflow: auto; }
+      .workspace { grid-template-columns: 1fr; overflow: visible; }
+      .left-column { border-right: none; border-bottom: 2px solid var(--border); }
+      .controls-panel { max-height: none; }
+      .canvas-panel { height: 420px; }
+      .deduction-card { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>Laboratório 01 — Pêndulo Simples, Centro de Massa e MCU Associado</h1>
+      <span>Mecânica Clássica • Oscilações, Dinâmica Rotacional e Trabalho</span>
+    </div>
+    <a href="../index.html" class="btn-voltar">← Voltar ao Catálogo</a>
+  </header>
+
+  <div class="workspace">
+    <!-- LADO ESQUERDO (Dividido em Controles + Animação) -->
+    <section class="left-column">
+      
+      <!-- PARTE 1: CONTROLES E LEITURA DAS VARIÁVEIS -->
+      <div class="controls-panel">
+        <div class="panel-title">
+          <span>Parâmetros & Variáveis em Tempo Real</span>
+          <div class="sim-buttons">
+            <button id="btn-play" class="primary">Pausar</button>
+            <button id="btn-reset">Reiniciar</button>
+          </div>
+        </div>
+
+        <div class="sliders-grid">
+          <div class="control-group">
+            <div class="control-header"><span>Comprimento da corda ($L$)</span><span class="val" id="val-L">1.50 m</span></div>
+            <input type="range" id="inp-L" min="0.4" max="2.5" step="0.05" value="1.50">
+          </div>
+
+          <div class="control-group">
+            <div class="control-header"><span>Amplitude inicial ($\theta_0$)</span><span class="val" id="val-theta0">30°</span></div>
+            <input type="range" id="inp-theta0" min="5" max="85" step="1" value="30">
+          </div>
+
+          <div class="control-group">
+            <div class="control-header"><span>Massa do corpo ($m$)</span><span class="val" id="val-m">2.0 kg</span></div>
+            <input type="range" id="inp-m" min="0.2" max="10.0" step="0.2" value="2.0">
+          </div>
+
+          <div class="control-group">
+            <div class="control-header"><span>Massa da corda ($m_c$)</span><span class="val" id="val-mc">0.0 kg</span></div>
+            <input type="range" id="inp-mc" min="0.0" max="5.0" step="0.1" value="0.0">
+          </div>
+
+          <div class="control-group">
+            <div class="control-header"><span>Gravidade ($g$)</span><span class="val" id="val-g">9.81 m/s²</span></div>
+            <input type="range" id="inp-g" min="1.6" max="24.8" step="0.1" value="9.81">
+          </div>
+
+          <div class="control-group">
+            <div class="control-header"><span>Direção do eixo ($\phi_{eixo}$)</span><span class="val" id="val-axis">0° (Vertical)</span></div>
+            <input type="range" id="inp-axis" min="-90" max="90" step="5" value="0">
+          </div>
+        </div>
+
+        <div class="toggles-row">
+          <label><input type="checkbox" id="chk-mcu" checked> Sombra MCU associado</label>
+          <label><input type="checkbox" id="chk-amp" checked> Arco de Amplitude ($\theta_0$)</label>
+          <label><input type="checkbox" id="chk-vectors" checked> Vetores ($\vec{v}, \vec{a}_t, \vec{P}, \vec{T}$)</label>
+          <label><input type="checkbox" id="chk-cm" checked> Centro de Massa ($CM$)</label>
+        </div>
+
+        <!-- Painel numérico instantâneo -->
+        <div class="telemetry-grid">
+          <div class="tel-box"><div class="tel-label">Tempo ($t$)</div><div class="tel-value" id="tel-t">0.00 s</div></div>
+          <div class="tel-box"><div class="tel-label">Ângulo ($\theta$)</div><div class="tel-value" id="tel-theta">0.0°</div></div>
+          <div class="tel-box"><div class="tel-label">Desloc. ($s$)</div><div class="tel-value" id="tel-s">0.00 m</div></div>
+          <div class="tel-box"><div class="tel-label">Vel. Angular ($\omega$)</div><div class="tel-value" id="tel-omega">0.00 rad/s</div></div>
+          <div class="tel-box"><div class="tel-label">Vel. Linear ($v$)</div><div class="tel-value" id="tel-v">0.00 m/s</div></div>
+          <div class="tel-box"><div class="tel-label">Acel. Tang. ($a_t$)</div><div class="tel-value" id="tel-at">0.00 m/s²</div></div>
+          <div class="tel-box"><div class="tel-label">Trabalho ($W_P$)</div><div class="tel-value" id="tel-w">0.00 J</div></div>
+          <div class="tel-box"><div class="tel-label">Centro Massa ($L_{cm}$)</div><div class="tel-value" id="tel-cm">1.50 m</div></div>
+        </div>
+      </div>
+
+      <!-- PARTE 2: ANIMAÇÃO INTERATIVA -->
+      <div class="canvas-panel" id="canvas-container">
+        <canvas id="pendulumCanvas"></canvas>
+        <div class="canvas-legend">
+          <div class="legend-item"><span class="dot" style="background:#0284C7;"></span> Corpo ($m$)</div>
+          <div class="legend-item"><span class="dot" style="background:#D97706;"></span> Centro de Massa ($CM$)</div>
+          <div class="legend-item"><span class="dot" style="background:#059669;"></span> Velocidade / Direção ($\vec{v}$)</div>
+          <div class="legend-item"><span class="dot" style="background:#DC2626;"></span> Aceleração Tangencial ($\vec{a}_t$)</div>
+          <div class="legend-item"><span class="dot" style="background:#94A3B8;"></span> Sombra MCU Associado</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PARTE 3: LADO DIREITO (CONTEÚDO DIDÁTICO E DEDUÇÕES ILUSTRADAS) -->
+    <article class="theory-column">
+      <h2>Abordagem Completa do Pêndulo Simples e Físico</h2>
+      <p>
+        Um <strong>pêndulo simples ideal</strong> consiste em uma partícula pontual de massa $m$ suspensa por um fio inextensível de comprimento $L$ e massa desprezível ($m_c = 0$). Quando consideramos a <strong>massa da corda</strong> ($m_c > 0$), o sistema comporta-se como um <strong>pêndulo físico composto</strong>, deslocando o seu centro de massa.
+      </p>
+
+      <!-- ETAPA 1: GEOMETRIA, DESLOCAMENTO E AMPLITUDE -->
+      <h3><span class="step-badge">Etapa 1</span> Geometria, Amplitude e Deslocamento</h3>
+      <div class="deduction-card">
+        <!-- SVG Ilustrativo 1 -->
+        <svg viewBox="0 0 180 180">
+          <line x1="20" y1="20" x2="160" y2="20" stroke="#334155" stroke-width="3"/>
+          <line x1="90" y1="20" x2="90" y2="155" stroke="#94A3B8" stroke-dasharray="4,4" stroke-width="1.5"/>
+          <line x1="90" y1="20" x2="142" y2="132" stroke="#0F3D5E" stroke-width="2.5"/>
+          <path d="M 90 65 A 45 45 0 0 0 109 61" fill="none" stroke="#D97706" stroke-width="2"/>
+          <path d="M 90 144 A 124 124 0 0 0 142 132" fill="none" stroke="#0284C7" stroke-width="2.5"/>
+          <circle cx="142" cy="132" r="10" fill="#0284C7"/>
+          <text x="96" y="55" font-size="11" fill="#D97706" font-weight="bold">θ</text>
+          <text x="122" y="75" font-size="11" fill="#0F3D5E" font-weight="bold">L</text>
+          <text x="112" y="152" font-size="11" fill="#0284C7" font-weight="bold">s = L·θ</text>
+        </svg>
+        <div>
+          <p>
+            A posição do pêndulo em relação ao eixo de equilíbrio é medida pelo ângulo $\theta(t)$ (em radianos). O <strong>deslocamento linear ao longo do arco</strong> ($s$) é proporcional ao comprimento $L$:
+          </p>
+          <div class="formula-box">
+            $$s(t) = L \cdot \theta(t) \qquad \text{e} \qquad s_{\text{máx}} = L \cdot \theta_0$$
+          </div>
+          <p>
+            Onde $\theta_0$ é a <strong>amplitude angular máxima</strong>. Caso o eixo de referência seja rotacionado de $\phi_{\text{eixo}}$, a posição absoluta no plano torna-se $\theta_{\text{abs}}(t) = \phi_{\text{eixo}} + \theta(t)$.
+          </p>
+        </div>
+      </div>
+
+      <!-- ETAPA 2: DECOMPOSIÇÃO DE FORÇAS E EQUAÇÃO DO MOVIMENTO -->
+      <h3><span class="step-badge">Etapa 2</span> Dinâmica, Direção do Movimento e Aceleração</h3>
+      <div class="deduction-card">
+        <!-- SVG Ilustrativo 2 -->
+        <svg viewBox="0 0 180 180">
+          <line x1="90" y1="15" x2="135" y2="115" stroke="#0F3D5E" stroke-width="2"/>
+          <circle cx="135" cy="115" r="8" fill="#0284C7"/>
+          <!-- Peso vertical -->
+          <line x1="135" y1="115" x2="135" y2="170" stroke="#334155" stroke-width="2"/>
+          <polygon points="135,173 131,165 139,165" fill="#334155"/>
+          <text x="140" y="168" font-size="10" fill="#334155" font-weight="bold">P = m·g</text>
+          <!-- Componente Tangencial -->
+          <line x1="135" y1="115" x2="108" y2="127" stroke="#DC2626" stroke-width="2.5"/>
+          <polygon points="104,129 112,129 109,122" fill="#DC2626"/>
+          <text x="62" y="142" font-size="10" fill="#DC2626" font-weight="bold">Pₜ = -mg·senθ</text>
+          <!-- Tração -->
+          <line x1="135" y1="115" x2="115" y2="70" stroke="#059669" stroke-width="2"/>
+          <text x="98" y="68" font-size="10" fill="#059669" font-weight="bold">T</text>
+        </svg>
+        <div>
+          <p>
+            Decompondo a força peso $\vec{P} = m\vec{g}$ nas direções radial (ao longo do fio) e tangencial (direção instantânea do movimento):
+          </p>
+          <div class="formula-box">
+            $$F_t = m a_t = -m g \sin\theta \implies a_t = -g \sin\theta$$
+          </div>
+          <p>
+            O sinal negativo indica uma <strong>força restauradora</strong>: a aceleração tangencial aponta sempre no sentido oposto ao deslocamento angular, buscando o ponto de equilíbrio. Já na direção radial, a resultante fornece a <strong>aceleração centrípeta</strong> e define a <strong>tração no fio ($T$)</strong>:
+          </p>
+          <div class="formula-box">
+            $$T - m g \cos\theta = m a_c = m \frac{v^2}{L} = m \omega^2 L$$
+          </div>
+        </div>
+      </div>
+
+      <!-- ETAPA 3: VELOCIDADE ANGULAR, TEMPO E APROXIMAÇÃO MHS -->
+      <h3><span class="step-badge">Etapa 3</span> Velocidade Angular ($\omega$), Velocidade ($v$) e Tempo ($t$)</h3>
+      <div class="deduction-card">
+        <!-- SVG Ilustrativo 3 (MCU Associado) -->
+        <svg viewBox="0 0 180 180">
+          <circle cx="90" cy="85" r="52" fill="none" stroke="#94A3B8" stroke-dasharray="3,3" stroke-width="1.5"/>
+          <line x1="25" y1="155" x2="155" y2="155" stroke="#0284C7" stroke-width="2"/>
+          <line x1="90" y1="85" x2="127" y2="48" stroke="#64748B" stroke-width="1.5"/>
+          <circle cx="127" cy="48" r="5" fill="#64748B"/>
+          <line x1="127" y1="48" x2="127" y2="155" stroke="#CBD5E1" stroke-dasharray="3,3" stroke-width="1.5"/>
+          <circle cx="127" cy="155" r="6" fill="#0284C7"/>
+          <text x="45" y="170" font-size="9.5" fill="#475569">Projeção Horizontal (MHS)</text>
+          <text x="108" y="42" font-size="9.5" fill="#475569">MCU (ω₀)</text>
+        </svg>
+        <div>
+          <p>
+            Como $a_t = L \frac{d^2\theta}{dt^2}$, obtemos a equação diferencial exata: $\frac{d^2\theta}{dt^2} + \frac{g}{L}\sin\theta = 0$. Para pequenas amplitudes ($\theta_0 \lesssim 15^\circ$), vale $\sin\theta \approx \theta$, gerando um <strong>Movimento Harmônico Simples (MHS)</strong> equivalente à sombra (projeção) de um Movimento Circular Uniforme de frequência angular natural $\omega_0$:
+          </p>
+          <div class="formula-box">
+            $$\omega_0 = \sqrt{\frac{g}{L}} \qquad \text{e} \qquad T_{\text{período}} = \frac{2\pi}{\omega_0} = 2\pi\sqrt{\frac{L}{g}}$$
+          </div>
+          <p>
+            Em função do <strong>tempo ($t$)</strong>, o ângulo, a <strong>velocidade angular ($\omega = d\theta/dt$)</strong> e a <strong>velocidade linear ($v = \omega L$)</strong> evoluem como:
+          </p>
+          <div class="formula-box">
+            $$\theta(t) = \theta_0 \cos(\omega_0 t)$$
+            $$\omega(t) = -\theta_0 \omega_0 \sin(\omega_0 t) \implies v(t) = -L \theta_0 \omega_0 \sin(\omega_0 t)$$
+          </div>
+        </div>
+      </div>
+
+      <!-- ETAPA 4: CENTRO DE MASSA E MASSA DA CORDA -->
+      <h3><span class="step-badge">Etapa 4</span> Influência da Massa da Corda ($m_c$) e Centro de Massa</h3>
+      <div class="deduction-card">
+        <!-- SVG Ilustrativo 4 -->
+        <svg viewBox="0 0 180 180">
+          <line x1="90" y1="15" x2="90" y2="155" stroke="#0F3D5E" stroke-width="5"/>
+          <circle cx="90" cy="155" r="11" fill="#0284C7"/>
+          <circle cx="90" cy="112" r="5" fill="#D97706" stroke="#FFF" stroke-width="1.5"/>
+          <line x1="55" y1="15" x2="55" y2="112" stroke="#D97706" stroke-width="1.5"/>
+          <text x="15" y="70" font-size="10" fill="#D97706" font-weight="bold">L_cm</text>
+          <text x="100" y="115" font-size="10" fill="#D97706" font-weight="bold">CM</text>
+          <text x="105" y="158" font-size="10" fill="#0284C7" font-weight="bold">m</text>
+        </svg>
+        <div>
+          <p>
+            Se a corda possui massa homogênea $m_c$ distribuída ao longo de $L$, seu próprio centro de gravidade fica em $L/2$. O <strong>Centro de Massa ($L_{\text{cm}}$)</strong> do sistema completo desloca-se para cima:
+          </p>
+          <div class="formula-box">
+            $$L_{\text{cm}} = \frac{m \cdot L + m_c \cdot (L/2)}{m + m_c}$$
+          </div>
+          <p>
+            Pela dinâmica de corpos rígidos ($\tau = I \alpha$), o momento de inércia total em relação ao pivô é $I = m L^2 + \frac{1}{3}m_c L^2$. Assim, a frequência angular e o comprimento equivalente ($L_{\text{eq}}$) tornam-se:
+          </p>
+          <div class="formula-box">
+            $$\omega_0 = \sqrt{\frac{(m + m_c/2)g}{m L + \frac{1}{3}m_c L}} \implies L_{\text{eq}} = L \left(\frac{m + m_c/3}{m + m_c/2}\right)$$
+          </div>
+        </div>
+      </div>
+
+      <!-- ETAPA 5: TRABALHO E CONSERVAÇÃO DE ENERGIA -->
+      <h3><span class="step-badge">Etapa 5</span> Trabalho ($W$) e Energia Mecânica</h3>
+      <p>
+        A força de tração $\vec{T}$ é sempre perpendicular ao deslocamento $\vec{ds}$, portanto <strong>o trabalho da tração é nulo ($W_T = 0$)</strong>. Apenas a força peso realiza trabalho ao variar a altura vertical $h(\theta) = L_{\text{cm}}(1 - \cos\theta)$:
+      </p>
+      <div class="formula-box">
+        $$W_P = -\Delta U_g = M_{\text{total}} \cdot g \cdot L_{\text{cm}} (\cos\theta - \cos\theta_0)$$
+      </div>
+      <p>
+        Pelo Teorema Trabalho-Energia Cinética ($W_{\text{total}} = \Delta K$), a velocidade exata em qualquer ângulo (válida inclusive para grandes ângulos onde o MHS deixa de ser exato) é obtida diretamente por:
+      </p>
+      <div class="formula-box">
+        $$E_{\text{mec}} = K + U_g = \frac{1}{2} I \omega^2 + M_{\text{total}} g L_{\text{cm}} (1 - \cos\theta) = \text{constante}$$
+      </div>
+
+      <!-- TABELA RESUMO DAS VARIÁVEIS -->
+      <h3>Resumo das Variáveis Calculadas</h3>
+      <table class="vars-table">
+        <thead>
+          <tr>
+            <th>Variável</th>
+            <th>Símbolo</th>
+            <th>Relação Fundamental</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Deslocamento Linear</td><td>$s(t)$</td><td>$s = L \cdot \theta$</td></tr>
+          <tr><td>Velocidade Angular</td><td>$\omega(t)$</td><td>$\omega = d\theta/dt$</td></tr>
+          <tr><td>Velocidade Tangencial</td><td>$v(t)$</td><td>$v = \omega \cdot L$</td></tr>
+          <tr><td>Aceleração Tangencial</td><td>$a_t(t)$</td><td>$a_t = -\frac{L}{L_{\text{eq}}} g \sin\theta$</td></tr>
+          <tr><td>Aceleração Centrípeta</td><td>$a_c(t)$</td><td>$a_c = \omega^2 \cdot L = v^2 / L$</td></tr>
+          <tr><td>Trabalho da Gravidade</td><td>$W_P$</td><td>$W_P = M g L_{\text{cm}}(\cos\theta - \cos\theta_0)$</td></tr>
+          <tr><td>Centro de Massa</td><td>$L_{\text{cm}}$</td><td>$L_{\text{cm}} = \frac{m L + m_c (L/2)}{m + m_c}$</td></tr>
+        </tbody>
+      </table>
+    </article>
+  </div>
+
+  <script>
+    // =========================================================================
+    // MOTOR FÍSICO (RUNGE-KUTTA 4ª ORDEM) E RENDERIZAÇÃO CANVAS
+    // =========================================================================
+    const canvas = document.getElementById("pendulumCanvas");
+    const ctx = canvas.getContext("2d");
+    const container = document.getElementById("canvas-container");
+
+    // Elementos de entrada
+    const inputs = {
+      L: document.getElementById("inp-L"),
+      theta0: document.getElementById("inp-theta0"),
+      m: document.getElementById("inp-m"),
+      mc: document.getElementById("inp-mc"),
+      g: document.getElementById("inp-g"),
+      axis: document.getElementById("inp-axis"),
+      mcu: document.getElementById("chk-mcu"),
+      amp: document.getElementById("chk-amp"),
+      vectors: document.getElementById("chk-vectors"),
+      cm: document.getElementById("chk-cm")
+    };
+
+    // Estado da simulação
+    let state = {
+      t: 0,
+      theta: (30 * Math.PI) / 180,
+      omega: 0,
+      running: true
+    };
+
+    function getParams() {
+      const L = parseFloat(inputs.L.value);
+      const theta0Deg = parseFloat(inputs.theta0.value);
+      const theta0 = (theta0Deg * Math.PI) / 180;
+      const m = parseFloat(inputs.m.value);
+      const mc = parseFloat(inputs.mc.value);
+      const g = parseFloat(inputs.g.value);
+      const axisDeg = parseFloat(inputs.axis.value);
+      const axisRad = (axisDeg * Math.PI) / 180;
+
+      // Comprimento equivalente considerando massa da corda (pêndulo físico)
+      const Leq = L * ((m + mc / 3) / (m + mc / 2));
+      const Lcm = (m * L + mc * (L / 2)) / (m + mc);
+
+      return { L, theta0Deg, theta0, m, mc, g, axisDeg, axisRad, Leq, Lcm };
+    }
+
+    function updateLabels() {
+      const p = getParams();
+      document.getElementById("val-L").textContent = `${p.L.toFixed(2)} m`;
+      document.getElementById("val-theta0").textContent = `${p.theta0Deg}°`;
+      document.getElementById("val-m").textContent = `${p.m.toFixed(1)} kg`;
+      document.getElementById("val-mc").textContent = `${p.mc.toFixed(1)} kg`;
+      document.getElementById("val-g").textContent = `${p.g.toFixed(2)} m/s²`;
+      document.getElementById("val-axis").textContent = `${p.axisDeg}°`;
+    }
+
+    function resetSimulation() {
+      const p = getParams();
+      state.t = 0;
+      state.theta = p.theta0;
+      state.omega = 0;
+      updateLabels();
+    }
+
+    // Eventos dos controles
+    Object.values(inputs).forEach(el => {
+      el.addEventListener("input", () => {
+        updateLabels();
+        if (el === inputs.theta0) {
+          state.theta = getParams().theta0;
+          state.omega = 0;
+          state.t = 0;
+        }
+      });
+    });
+
+    document.getElementById("btn-play").addEventListener("click", (e) => {
+      state.running = !state.running;
+      e.target.textContent = state.running ? "Pausar" : "Continuar";
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", resetSimulation);
+
+    // Integração numérica RK4 para precisão em qualquer ângulo
+    function stepPhysics(dt) {
+      const p = getParams();
+      const alpha = (th) => -(p.g / p.Leq) * Math.sin(th);
+
+      const k1_th = state.omega;
+      const k1_om = alpha(state.theta);
+
+      const k2_th = state.omega + 0.5 * dt * k1_om;
+      const k2_om = alpha(state.theta + 0.5 * dt * k1_th);
+
+      const k3_th = state.omega + 0.5 * dt * k2_om;
+      const k3_om = alpha(state.theta + 0.5 * dt * k2_th);
+
+      const k4_th = state.omega + dt * k3_om;
+      const k4_om = alpha(state.theta + dt * k3_th);
+
+      state.theta += (dt / 6) * (k1_th + 2 * k2_th + 2 * k3_th + k4_th);
+      state.omega += (dt / 6) * (k1_om + 2 * k2_om + 2 * k3_om + k4_om);
+      state.t += dt;
+    }
+
+    function drawArrow(x1, y1, x2, y2, color, label) {
+      const dist = Math.hypot(x2 - x1, y2 - y1);
+      if (dist < 4) return;
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 8 * Math.cos(angle - Math.PI / 6), y2 - 8 * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - 8 * Math.cos(angle + Math.PI / 6), y2 - 8 * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      if (label) {
+        ctx.font = "bold 11px Inter, sans-serif";
+        ctx.fillText(label, x2 + 6, y2 + 4);
+      }
+      ctx.restore();
+    }
+
+    function render() {
+      // Ajusta resolução do Canvas ao tamanho do painel
+      const rect = container.getBoundingClientRect();
+      if (canvas.width !== rect.width || canvas.height !== rect.height) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+      }
+
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const p = getParams();
+      const pivotX = W * 0.5;
+      const pivotY = H * 0.16;
+      const maxPixLen = Math.min(W * 0.42, H * 0.54);
+      const scale = maxPixLen / 2.5; // 2.5m corresponde ao comprimento máximo
+      const lenPx = p.L * scale;
+      const cmPx = p.Lcm * scale;
+
+      // Ângulo total considerando a direção do eixo escolhida
+      // Convenção: 0 rad = vertical para baixo
+      const eqAngle = Math.PI / 2 - p.axisRad;
+      const currentAngle = eqAngle - state.theta;
+
+      const bobX = pivotX + lenPx * Math.cos(currentAngle);
+      const bobY = pivotY + lenPx * Math.sin(currentAngle);
+
+      // 1. Linha de referência do eixo de equilíbrio escolhido
+      ctx.save();
+      ctx.strokeStyle = "#94A3B8";
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pivotX, pivotY);
+      ctx.lineTo(pivotX + (lenPx + 35) * Math.cos(eqAngle), pivotY + (lenPx + 35) * Math.sin(eqAngle));
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. Indicação visual da Amplitude ao lado do pêndulo
+      if (inputs.amp.checked) {
+        ctx.save();
+        const ampRadius = lenPx + 18;
+        const startA = eqAngle - p.theta0;
+        const endA = eqAngle + p.theta0;
+        ctx.strokeStyle = "rgba(217, 119, 6, 0.55)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(pivotX, pivotY, ampRadius, Math.min(startA, endA), Math.max(startA, endA));
+        ctx.stroke();
+
+        // Marcadores nas extremidades da amplitude
+        [startA, endA].forEach((ang, idx) => {
+          const mx = pivotX + ampRadius * Math.cos(ang);
+          const my = pivotY + ampRadius * Math.sin(ang);
+          ctx.fillStyle = "#D97706";
+          ctx.beginPath();
+          ctx.arc(mx, my, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = "bold 11px Inter, sans-serif";
+          ctx.fillText(idx === 0 ? `+${p.theta0Deg}°` : `-${p.theta0Deg}°`, mx + 6, my + 4);
+        });
+        ctx.restore();
+      }
+
+      // 3. Sombra do Movimento Circular Uniforme (MCU) Associado
+      if (inputs.mcu.checked) {
+        ctx.save();
+        // Posição de equilíbrio na ponta do pêndulo
+        const eqX = pivotX + lenPx * Math.cos(eqAngle);
+        const eqY = pivotY + lenPx * Math.sin(eqAngle);
+        // Raio do círculo auxiliar igual à amplitude do arco (s_max)
+        const mcuRadius = Math.min(lenPx * Math.sin(p.theta0), W * 0.35);
+        // Centro do círculo auxiliar deslocado perpendicularmente abaixo da trajetória
+        const perpX = Math.cos(eqAngle);
+        const perpY = Math.sin(eqAngle);
+        const tangX = Math.sin(eqAngle);
+        const tangY = -Math.cos(eqAngle);
+
+        const circleCenterX = eqX + perpX * (mcuRadius + 24);
+        const circleCenterY = eqY + perpY * (mcuRadius + 24);
+
+        // Desenha o círculo de referência
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(circleCenterX, circleCenterY, mcuRadius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Posição da partícula fictícia no MCU com mesma fase
+        const normPos = p.theta0 > 0 ? Math.max(-1, Math.min(1, state.theta / p.theta0)) : 0;
+        const phase = Math.acos(normPos) * (state.omega <= 0 ? 1 : -1);
+        const mcuX = circleCenterX + tangX * (mcuRadius * Math.cos(phase)) + perpX * (mcuRadius * Math.sin(phase));
+        const mcuY = circleCenterY + tangY * (mcuRadius * Math.cos(phase)) + perpY * (mcuRadius * Math.sin(phase));
+
+        // Linha de projeção (sombra) entre o MCU e o pêndulo
+        ctx.strokeStyle = "rgba(2, 132, 199, 0.35)";
+        ctx.beginPath();
+        ctx.moveTo(mcuX, mcuY);
+        ctx.lineTo(bobX, bobY);
+        ctx.stroke();
+
+        // Sombra sobre o eixo tangencial + partícula no círculo
+        ctx.setLineDash([]);
+        ctx.fillStyle = "rgba(100, 116, 139, 0.65)";
+        ctx.beginPath();
+        ctx.arc(mcuX, mcuY, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = "10px Inter, sans-serif";
+        ctx.fillStyle = "#64748B";
+        ctx.fillText("MCU Associado", circleCenterX - 36, circleCenterY + mcuRadius + 14);
+        ctx.restore();
+      }
+
+      // 4. Suporte / Pivô e Corda (espessura varia conforme massa da corda mc)
+      ctx.save();
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(pivotX - 24, pivotY - 6, 48, 6);
+
+      ctx.strokeStyle = "#0F3D5E";
+      ctx.lineWidth = 2 + p.mc * 0.9;
+      ctx.beginPath();
+      ctx.moveTo(pivotX, pivotY);
+      ctx.lineTo(bobX, bobY);
+      ctx.stroke();
+      ctx.restore();
+
+      // 5. Centro de Massa (CM)
+      if (inputs.cm.checked) {
+        const cmX = pivotX + cmPx * Math.cos(currentAngle);
+        const cmY = pivotY + cmPx * Math.sin(currentAngle);
+        ctx.save();
+        ctx.fillStyle = "#D97706";
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(cmX, cmY, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 6. Massa Suspensa (Bob)
+      const bobRadius = 10 + Math.sqrt(p.m) * 3.2;
+      ctx.save();
+      ctx.fillStyle = "#0284C7";
+      ctx.strokeStyle = "#0F3D5E";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(bobX, bobY, bobRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // 7. Vetores de Velocidade (direção do movimento) e Aceleração Tangencial
+      const vLin = state.omega * p.L;
+      const aTang = -(p.g * (p.L / p.Leq)) * Math.sin(state.theta);
+
+      if (inputs.vectors.checked) {
+        // Direção tangencial unitária
+        const tx = Math.sin(currentAngle);
+        const ty = -Math.cos(currentAngle);
+
+        drawArrow(bobX, bobY, bobX + tx * vLin * 18, bobY + ty * vLin * 18, "#059669", "v");
+        drawArrow(bobX, bobY, bobX + tx * aTang * 6, bobY + ty * aTang * 6, "#DC2626", "aₜ");
+      }
+
+      // 8. Atualiza telemetria numérica
+      const Mtot = p.m + p.mc;
+      const workP = Mtot * p.g * p.Lcm * (Math.cos(state.theta) - Math.cos(p.theta0));
+
+      document.getElementById("tel-t").textContent = `${state.t.toFixed(2)} s`;
+      document.getElementById("tel-theta").textContent = `${((state.theta * 180) / Math.PI).toFixed(1)}°`;
+      document.getElementById("tel-s").textContent = `${(p.L * state.theta).toFixed(2)} m`;
+      document.getElementById("tel-omega").textContent = `${state.omega.toFixed(2)} rad/s`;
+      document.getElementById("tel-v").textContent = `${vLin.toFixed(2)} m/s`;
+      document.getElementById("tel-at").textContent = `${aTang.toFixed(2)} m/s²`;
+      document.getElementById("tel-w").textContent = `${workP.toFixed(2)} J`;
+      document.getElementById("tel-cm").textContent = `${p.Lcm.toFixed(2)} m`;
+    }
+
+    // Loop de animação a 60 FPS
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.033);
+      lastTime = now;
+
+      if (state.running) {
+        // Sub-passos para estabilidade numérica
+        const subSteps = 4;
+        for (let i = 0; i < subSteps; i++) {
+          stepPhysics(dt / subSteps);
+        }
+      }
+
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    updateLabels();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
